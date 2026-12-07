@@ -69,6 +69,11 @@ public class AdoptionResource implements AdoptionAPI {
             throw e;
         }
 
+       // um animal só pode ter uma adoção
+        if (Adoption.count("animal_Id", adoption.animal_Id) > 0) {
+            return Response.status(Response.Status.CONFLICT).build();
+        }
+        
         // verifica se o animal está disponível
         if (!Boolean.TRUE.equals(animal.available())) {
             return Response.status(Response.Status.CONFLICT).build();
@@ -78,7 +83,7 @@ public class AdoptionResource implements AdoptionAPI {
         animalService.updateAnimal(animal.id(),
                 new Animal(animal.id(), animal.name(), animal.species(), animal.age(), false));
 
-        adoption.id = null; // id é gerado pelo banco
+        adoption.id = null; 
         adoption.date = LocalDate.now();
         adoption.status = "CONCLUIDA";
         adoption.persist();
